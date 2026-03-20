@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Create Invoice — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title" id="pageTitle">Create Invoice</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div style="margin-bottom:20px"><a href="invoices.html" class="btn btn-ghost">← Back to Invoices</a></div>
+    <div class="create-grid">
+      <!-- LEFT: Form -->
+      <div>
+        <!-- Section A: Client -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Client</span><a href="#" class="btn btn-sm btn-secondary" id="newClientBtn">+ New Client</a></div>
+          <div class="form-group"><select id="clientSelect"><option value="">— Select Client —</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Client</label></div>
+          <div id="clientInfo" style="font-size:13px;color:var(--text-muted);display:none"><p id="clientCompany"></p><p id="clientEmail"></p><p id="clientPhone"></p><p id="clientGST"></p></div>
+        </div>
+        <!-- Section B: Invoice Details -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Invoice Details</span></div>
+          <div class="form-row-3">
+            <div class="form-group"><input type="text" id="invoiceNumber" placeholder=" " readonly><label>Invoice #</label></div>
+            <div class="form-group"><input type="date" id="invoiceDate" placeholder=" "><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Invoice Date</label></div>
+            <div class="form-group"><input type="date" id="dueDate" placeholder=" "><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Due Date</label></div>
+          </div>
+        </div>
+        <!-- Section C: Line Items -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Line Items</span></div>
+          <div class="table-wrap">
+            <table class="line-items-table" id="lineItemsTable">
+              <thead><tr><th class="col-desc">Description</th><th class="col-hsn">HSN</th><th class="col-qty">Qty</th><th class="col-unit">Unit</th><th class="col-rate">Rate ₹</th><th class="col-amt">Amount ₹</th><th class="col-del"></th></tr></thead>
+              <tbody id="lineItemsBody"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="addItemBtn" style="margin-top:8px">+ Add Item</button>
+        </div>
+        <!-- Section E: Status & Payment -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Status & Payment</span></div>
+          <div class="form-row-3">
+            <div class="form-group"><select id="invoiceStatus"><option value="draft">Draft</option><option value="sent">Sent</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="overdue">Overdue</option><option value="cancelled">Cancelled</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Status</label></div>
+            <div class="form-group"><select id="paymentMethod"><option value="">None</option><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="online">Online</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Payment Method</label></div>
+            <div class="form-group" id="payDateWrap" style="display:none"><input type="date" id="paymentDate" placeholder=" "><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Payment Date</label></div>
+          </div>
+        </div>
+        <!-- Section F: Notes -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Notes & Terms</span></div>
+          <div class="form-group"><textarea id="notes" placeholder=" " rows="3"></textarea><label>Notes for Client</label></div>
+          <div class="form-group"><textarea id="terms" placeholder=" " rows="4"></textarea><label>Terms & Conditions</label></div>
+        </div>
+      </div>
+      <!-- RIGHT: Summary Panel -->
+      <div>
+        <div class="summary-panel">
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:16px">Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span id="subtotalVal">₹0</span></div>
+          <div class="summary-row"><span>Discount <input type="number" id="discountPercent" value="0" min="0" max="100" style="width:50px;padding:4px 6px;background:var(--glass);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;text-align:center">%</span><span id="discountVal">-₹0</span></div>
+          <div style="border-top:1px solid var(--border);margin:8px 0"></div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <button class="btn btn-sm" id="cgstBtn" style="flex:1;background:rgba(0,212,255,0.1);color:var(--primary);border:1px solid var(--primary)">CGST+SGST</button>
+            <button class="btn btn-sm btn-secondary" id="igstBtn" style="flex:1">IGST</button>
+          </div>
+          <div id="cgstRows">
+            <div class="summary-row"><span>CGST (9%)</span><span id="cgstVal">₹0</span></div>
+            <div class="summary-row"><span>SGST (9%)</span><span id="sgstVal">₹0</span></div>
+          </div>
+          <div id="igstRow" style="display:none">
+            <div class="summary-row"><span>IGST (18%)</span><span id="igstVal">₹0</span></div>
+          </div>
+          <div class="summary-row total"><span>TOTAL</span><span id="totalVal">₹0</span></div>
+          <div class="summary-words" id="amountWords">Rupees Zero Only</div>
+        </div>
+      </div>
+    </div>
+    <!-- Sticky Actions -->
+    <div class="sticky-actions">
+      <button class="btn btn-secondary" id="saveDraftBtn">Save as Draft</button>
+      <button class="btn btn-secondary" id="saveSentBtn">Save & Mark Sent</button>
+      <button class="btn btn-primary" id="saveBtn">Save Invoice</button>
+    </div>
+  </main>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let clients = [], editMode = false, editId = null, taxMode = 'cgst';
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return;
+      initSidebar('invoices');
+      // Set default dates
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('invoiceDate').value = today;
+      const due = new Date(); due.setDate(due.getDate() + 30);
+      document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+      // Load clients
+      const cData = await api.get('/clients');
+      clients = cData?.clients || cData?.data || (Array.isArray(cData) ? cData : []);
+      const sel = document.getElementById('clientSelect');
+      clients.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (c.company_name ? ' — ' + c.company_name : ''); sel.appendChild(o); });
+      sel.addEventListener('change', () => {
+        const c = clients.find(x => x.id == sel.value);
+        const info = document.getElementById('clientInfo');
+        if (c) { info.style.display = 'block'; document.getElementById('clientCompany').textContent = c.company_name || ''; document.getElementById('clientEmail').textContent = c.email || ''; document.getElementById('clientPhone').textContent = c.phone || ''; document.getElementById('clientGST').textContent = c.gst_number ? 'GST: ' + c.gst_number : ''; }
+        else info.style.display = 'none';
+      });
+      // Add first line item
+      addLineItem();
+      document.getElementById('addItemBtn').onclick = addLineItem;
+      // Tax mode toggle
+      document.getElementById('cgstBtn').onclick = () => { taxMode = 'cgst'; document.getElementById('cgstBtn').style.cssText = 'flex:1;background:rgba(0,212,255,0.1);color:var(--primary);border:1px solid var(--primary)'; document.getElementById('igstBtn').className = 'btn btn-sm btn-secondary'; document.getElementById('igstBtn').style.flex = '1'; document.getElementById('cgstRows').style.display = 'block'; document.getElementById('igstRow').style.display = 'none'; recalc(); };
+      document.getElementById('igstBtn').onclick = () => { taxMode = 'igst'; document.getElementById('igstBtn').style.cssText = 'flex:1;background:rgba(0,212,255,0.1);color:var(--primary);border:1px solid var(--primary)'; document.getElementById('cgstBtn').className = 'btn btn-sm btn-secondary'; document.getElementById('cgstBtn').style.flex = '1'; document.getElementById('cgstRows').style.display = 'none'; document.getElementById('igstRow').style.display = 'block'; recalc(); };
+      document.getElementById('discountPercent').addEventListener('input', recalc);
+      // Status → show/hide payment date
+      document.getElementById('invoiceStatus').addEventListener('change', (e) => { document.getElementById('payDateWrap').style.display = e.target.value === 'paid' ? 'block' : 'none'; });
+      // Save buttons
+      document.getElementById('saveDraftBtn').onclick = () => saveInvoice('draft');
+      document.getElementById('saveSentBtn').onclick = () => saveInvoice('sent');
+      document.getElementById('saveBtn').onclick = () => saveInvoice(document.getElementById('invoiceStatus').value);
+      // Edit mode check
+      const params = new URLSearchParams(window.location.search);
+      editId = params.get('id');
+      if (editId) { editMode = true; await loadInvoice(editId); document.getElementById('pageTitle').textContent = 'Edit Invoice'; }
+      else { document.getElementById('invoiceNumber').value = 'KMLA-' + new Date().getFullYear() + '-AUTO'; }
+    });
+    let itemIdx = 0;
+    function addLineItem(data) {
+      const idx = itemIdx++;
+      const d = data || {};
+      const row = document.createElement('tr');
+      row.id = 'item-' + idx;
+      row.innerHTML = `<td><input type="text" class="item-desc" placeholder="Description" value="${d.description||''}" required></td><td><input type="text" class="item-hsn" placeholder="HSN" value="${d.hsn_code||''}"></td><td><input type="number" class="item-qty" placeholder="1" value="${d.quantity||1}" min="1" oninput="recalcRow(${idx})"></td><td><input type="text" class="item-unit" placeholder="hr" value="${d.unit||''}"></td><td><input type="number" class="item-rate" placeholder="0" value="${d.unit_price||d.rate||0}" min="0" oninput="recalcRow(${idx})"></td><td><input type="text" class="item-amt readonly" readonly value="${formatCurrency((d.quantity||1)*(d.unit_price||d.rate||0))}"></td><td><button class="btn-icon delete" onclick="removeItem(${idx})">❌</button></td>`;
+      document.getElementById('lineItemsBody').appendChild(row);
+      recalc();
+    }
+    function removeItem(idx) {
+      const rows = document.getElementById('lineItemsBody').querySelectorAll('tr');
+      if (rows.length <= 1) { showToast('At least one item required', 'error'); return; }
+      document.getElementById('item-' + idx)?.remove(); recalc();
+    }
+    function recalcRow(idx) {
+      const row = document.getElementById('item-' + idx);
+      if (!row) return;
+      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+      const rate = parseFloat(row.querySelector('.item-rate').value) || 0;
+      row.querySelector('.item-amt').value = formatCurrency(qty * rate);
+      recalc();
+    }
+    function recalc() {
+      let subtotal = 0;
+      document.querySelectorAll('#lineItemsBody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.item-qty')?.value) || 0;
+        const rate = parseFloat(row.querySelector('.item-rate')?.value) || 0;
+        subtotal += qty * rate;
+      });
+      const discPct = parseFloat(document.getElementById('discountPercent').value) || 0;
+      const discount = subtotal * (discPct / 100);
+      const afterDisc = subtotal - discount;
+      const taxAmt = afterDisc * 0.18;
+      const total = afterDisc + taxAmt;
+      document.getElementById('subtotalVal').textContent = formatCurrency(subtotal);
+      document.getElementById('discountVal').textContent = '-' + formatCurrency(discount);
+      if (taxMode === 'cgst') { document.getElementById('cgstVal').textContent = formatCurrency(taxAmt / 2); document.getElementById('sgstVal').textContent = formatCurrency(taxAmt / 2); }
+      else { document.getElementById('igstVal').textContent = formatCurrency(taxAmt); }
+      document.getElementById('totalVal').textContent = formatCurrency(total);
+      document.getElementById('amountWords').textContent = numberToWords(Math.round(total));
+    }
+    function getLineItems() {
+      const items = [];
+      document.querySelectorAll('#lineItemsBody tr').forEach(row => {
+        items.push({ description: row.querySelector('.item-desc').value, hsn_code: row.querySelector('.item-hsn').value, quantity: parseFloat(row.querySelector('.item-qty').value) || 1, unit: row.querySelector('.item-unit').value, unit_price: parseFloat(row.querySelector('.item-rate').value) || 0 });
+      });
+      return items;
+    }
+    async function saveInvoice(status) {
+      const clientId = document.getElementById('clientSelect').value;
+      if (!clientId) { showToast('Please select a client', 'error'); return; }
+      const items = getLineItems();
+      if (!items.length || !items[0].description) { showToast('Add at least one line item', 'error'); return; }
+      const body = {
+        client_id: clientId, invoice_date: document.getElementById('invoiceDate').value, due_date: document.getElementById('dueDate').value,
+        items, discount_percent: parseFloat(document.getElementById('discountPercent').value) || 0, tax_type: taxMode,
+        status, payment_method: document.getElementById('paymentMethod').value || null,
+        payment_date: document.getElementById('paymentDate').value || null,
+        notes: document.getElementById('notes').value, terms: document.getElementById('terms').value,
+      };
+      let res;
+      if (editMode) res = await api.put('/invoices/' + editId, body);
+      else res = await api.post('/invoices/create', body);
+      if (res && !res.error) { showToast(editMode ? 'Invoice updated!' : 'Invoice created!', 'success'); setTimeout(() => window.location.href = 'invoices.html', 800); }
+      else showToast(res?.error || 'Failed to save', 'error');
+    }
+    async function loadInvoice(id) {
+      const data = await api.get('/invoices/' + id);
+      const inv = data?.invoice || data;
+      if (!inv) return;
+      document.getElementById('clientSelect').value = inv.client_id || '';
+      document.getElementById('clientSelect').dispatchEvent(new Event('change'));
+      document.getElementById('invoiceNumber').value = inv.invoice_number || '';
+      document.getElementById('invoiceDate').value = inv.invoice_date?.split('T')[0] || '';
+      document.getElementById('dueDate').value = inv.due_date?.split('T')[0] || '';
+      document.getElementById('invoiceStatus').value = inv.status || 'draft';
+      document.getElementById('paymentMethod').value = inv.payment_method || '';
+      if (inv.payment_date) { document.getElementById('paymentDate').value = inv.payment_date.split('T')[0]; document.getElementById('payDateWrap').style.display = 'block'; }
+      document.getElementById('notes').value = inv.notes || '';
+      document.getElementById('terms').value = inv.terms || '';
+      document.getElementById('discountPercent').value = inv.discount_percent || 0;
+      // Line items
+      document.getElementById('lineItemsBody').innerHTML = '';
+      const items = inv.InvoiceItems || inv.items || [];
+      if (items.length) items.forEach(it => addLineItem(it));
+      else addLineItem();
+    }
+    function numberToWords(num) {
+      if (num === 0) return 'Rupees Zero Only';
+      const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+      const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+      function toWords(n) {
+        if (n < 20) return ones[n];
+        if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        if (n < 1000) return ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' + toWords(n % 100) : '');
+        if (n < 100000) return toWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 ? ' ' + toWords(n % 1000) : '');
+        if (n < 10000000) return toWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 ? ' ' + toWords(n % 100000) : '');
+        return toWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 ? ' ' + toWords(n % 10000000) : '');
+      }
+      return 'Rupees ' + toWords(num) + ' Only';
+    }
+  </script>
+</body>
+</html>

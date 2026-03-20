@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════════════
+   Custom Cursor — Refined, Elegant, Ghost-like
+   ═══════════════════════════════════════════════════ */
+#cursor-dot, #cursor-ring {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 99999;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+#cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--primary);
+  z-index: 99999;
+  mix-blend-mode: difference;
+  transition: width 0.15s ease, height 0.15s ease, background 0.2s;
+}
+#cursor-ring {
+  width: 28px; height: 28px;
+  border: 1.5px solid rgba(0,212,255,0.35);
+  z-index: 99998;
+  transition: width 0.4s cubic-bezier(0.16,1,0.3,1),
+              height 0.4s cubic-bezier(0.16,1,0.3,1),
+              border-color 0.3s, background 0.3s,
+              opacity 0.3s;
+}
+
+/* Hover state — links/buttons */
+#cursor-dot.hover {
+  width: 10px; height: 10px;
+  background: var(--accent);
+}
+#cursor-ring.hover {
+  width: 44px; height: 44px;
+  border-color: var(--accent);
+  background: rgba(6,255,165,0.04);
+}
+
+/* Card hover — glassmorphism */
+#cursor-ring.card-hover {
+  width: 52px; height: 52px;
+  background: rgba(0,212,255,0.04);
+  backdrop-filter: blur(4px);
+  border-color: rgba(0,212,255,0.2);
+}
+
+/* Click particle */
+.cursor-particle {
+  position: fixed; width: 3px; height: 3px;
+  background: var(--primary); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+}
+
+/* Hide on touch / mobile */
+@media (hover: none), (max-width: 768px) {
+  #cursor-dot, #cursor-ring { display: none !important; }
+  body, body * { cursor: auto !important; }
+}
+/* No-cursor body when custom cursor active */
+@media (hover: hover) and (min-width: 769px) {
+  body { cursor: none; }
+  a, button, input, textarea, select,
+  .filter-btn, .carousel-btn, .social-btn {
+    cursor: none;
+  }
+}

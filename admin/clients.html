@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Clients — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title">Clients</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div></div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add Client</button>
+    </div>
+    <div class="filter-bar">
+      <div class="search-input"><input type="text" id="searchInput" placeholder="Search clients..."></div>
+      <select class="filter-select" id="statusFilter"><option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>City</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="clientsBody"><tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+  </main>
+  <!-- Modal -->
+  <div class="modal-overlay" id="clientModal">
+    <div class="modal">
+      <div class="modal-header"><h2 class="modal-title" id="modalTitle">Add Client</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <form id="clientForm">
+        <input type="hidden" id="editId">
+        <div class="form-row">
+          <div class="form-group"><input type="text" id="fName" placeholder=" " required><label>Full Name *</label></div>
+          <div class="form-group"><input type="email" id="fEmail" placeholder=" " required><label>Email *</label></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><input type="tel" id="fPhone" placeholder=" " required><label>Phone *</label></div>
+          <div class="form-group"><input type="text" id="fCompany" placeholder=" "><label>Company Name</label></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><input type="text" id="fGST" placeholder=" "><label>GST Number</label></div>
+          <div class="form-group"><input type="text" id="fCity" placeholder=" "><label>City</label></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><input type="text" id="fState" placeholder=" "><label>State</label></div>
+          <div class="form-group"><input type="text" id="fPincode" placeholder=" "><label>Pincode</label></div>
+        </div>
+        <div class="form-group"><textarea id="fAddress" placeholder=" " rows="2"></textarea><label>Address</label></div>
+        <div class="form-group"><textarea id="fNotes" placeholder=" " rows="2"></textarea><label>Notes</label></div>
+        <div class="toggle-wrap" style="margin-bottom:20px">
+          <span>Status:</span>
+          <div class="toggle active" id="statusToggle" onclick="this.classList.toggle('active')"></div>
+          <span id="statusLabel">Active</span>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let allClients = [];
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return;
+      initSidebar('clients');
+      await loadClients();
+      document.getElementById('searchInput').addEventListener('input', renderClients);
+      document.getElementById('statusFilter').addEventListener('change', renderClients);
+      document.getElementById('clientForm').addEventListener('submit', saveClient);
+      document.getElementById('statusToggle').addEventListener('click', () => {
+        document.getElementById('statusLabel').textContent = document.getElementById('statusToggle').classList.contains('active') ? 'Active' : 'Inactive';
+      });
+    });
+    async function loadClients() {
+      const data = await api.get('/clients');
+      allClients = data?.clients || data?.data || (Array.isArray(data) ? data : []);
+      renderClients();
+    }
+    function renderClients() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      let filtered = allClients.filter(c => {
+        if (search && !c.name.toLowerCase().includes(search) && !(c.company_name || '').toLowerCase().includes(search) && !(c.email || '').toLowerCase().includes(search)) return false;
+        if (status === 'active' && !c.is_active) return false;
+        if (status === 'inactive' && c.is_active !== false) return false;
+        return true;
+      });
+      const tbody = document.getElementById('clientsBody');
+      if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No clients found</td></tr>'; return; }
+      tbody.innerHTML = filtered.map(c => `<tr>
+        <td style="font-weight:600">${c.name}</td>
+        <td>${c.company_name || '—'}</td>
+        <td>${c.email || '—'}</td>
+        <td>${c.phone || '—'}</td>
+        <td>${c.city || '—'}</td>
+        <td><span class="badge badge-${c.is_active !== false ? 'active' : 'inactive'}">${c.is_active !== false ? 'Active' : 'Inactive'}</span></td>
+        <td class="action-btns">
+          <a href="client-view.html?id=${c.id}" class="btn-icon view" title="View">👁️</a>
+          <button class="btn-icon edit" title="Edit" onclick='editClient(${JSON.stringify(c).replace(/'/g,"&#39;")})'>✏️</button>
+          <button class="btn-icon delete" title="Delete" onclick="deleteClient(${c.id})">🗑️</button>
+        </td></tr>`).join('');
+    }
+    function openModal(data) {
+      document.getElementById('clientModal').classList.add('active');
+      if (data) {
+        document.getElementById('modalTitle').textContent = 'Edit Client';
+        document.getElementById('editId').value = data.id;
+        document.getElementById('fName').value = data.name || '';
+        document.getElementById('fEmail').value = data.email || '';
+        document.getElementById('fPhone').value = data.phone || '';
+        document.getElementById('fCompany').value = data.company_name || '';
+        document.getElementById('fGST').value = data.gst_number || '';
+        document.getElementById('fCity').value = data.city || '';
+        document.getElementById('fState').value = data.state || '';
+        document.getElementById('fPincode').value = data.pincode || '';
+        document.getElementById('fAddress').value = data.address || '';
+        document.getElementById('fNotes').value = data.notes || '';
+        const toggle = document.getElementById('statusToggle');
+        if (data.is_active === false) toggle.classList.remove('active');
+        else toggle.classList.add('active');
+        document.getElementById('statusLabel').textContent = toggle.classList.contains('active') ? 'Active' : 'Inactive';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Add Client';
+        document.getElementById('editId').value = '';
+        document.getElementById('clientForm').reset();
+        document.getElementById('statusToggle').classList.add('active');
+        document.getElementById('statusLabel').textContent = 'Active';
+      }
+    }
+    function closeModal() { document.getElementById('clientModal').classList.remove('active'); }
+    function editClient(data) { openModal(data); }
+    async function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const body = {
+        name: document.getElementById('fName').value,
+        email: document.getElementById('fEmail').value,
+        phone: document.getElementById('fPhone').value,
+        company_name: document.getElementById('fCompany').value,
+        gst_number: document.getElementById('fGST').value,
+        city: document.getElementById('fCity').value,
+        state: document.getElementById('fState').value,
+        pincode: document.getElementById('fPincode').value,
+        address: document.getElementById('fAddress').value,
+        notes: document.getElementById('fNotes').value,
+        is_active: document.getElementById('statusToggle').classList.contains('active'),
+      };
+      let res;
+      if (id) res = await api.put('/clients/' + id, body);
+      else res = await api.post('/clients/add', body);
+      if (res && !res.error) { showToast(id ? 'Client updated!' : 'Client added!', 'success'); closeModal(); await loadClients(); }
+      else showToast(res?.error || 'Failed to save', 'error');
+    }
+    async function deleteClient(id) {
+      if (await confirmAction('Delete Client', 'Are you sure? This cannot be undone.')) {
+        await api.delete('/clients/' + id);
+        showToast('Client deleted', 'success'); await loadClients();
+      }
+    }
+  </script>
+</body>
+</html>

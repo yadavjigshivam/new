@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Client Detail — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title">Client Detail</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div style="margin-bottom:20px"><a href="clients.html" class="btn btn-ghost">← Back to Clients</a></div>
+    <!-- Client Header -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="client-header">
+        <div class="client-avatar" id="clientAvatar">?</div>
+        <div class="client-info"><h2 id="clientName">Loading...</h2><p id="clientCompany">—</p><p style="color:var(--text-muted);font-size:13px" id="clientContact"></p></div>
+        <div style="margin-left:auto"><a href="#" id="createInvBtn" class="btn btn-primary btn-sm">+ Create Invoice</a></div>
+      </div>
+    </div>
+    <!-- Quick Stats -->
+    <div class="stats-row cols-4" style="margin-bottom:24px">
+      <div class="card stat-card"><div class="stat-icon invoices">📄</div><div><div class="stat-val" id="sTotal">0</div><div class="stat-label">Total Invoices</div></div></div>
+      <div class="card stat-card"><div class="stat-icon revenue">💰</div><div><div class="stat-val" id="sPaid">₹0</div><div class="stat-label">Paid</div></div></div>
+      <div class="card stat-card"><div class="stat-icon pending">⏳</div><div><div class="stat-val" id="sPending">₹0</div><div class="stat-label">Pending</div></div></div>
+      <div class="card stat-card"><div class="stat-icon month">📅</div><div><div class="stat-val" id="sLast">—</div><div class="stat-label">Last Invoice</div></div></div>
+    </div>
+    <!-- Invoice History -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Invoice History</span></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Invoice #</th><th>Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="invoiceHistory"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+  </main>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return;
+      initSidebar('clients');
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (!id) { window.location.href = 'clients.html'; return; }
+      const data = await api.get('/clients/' + id);
+      const client = data?.client || data;
+      if (!client) return;
+      const initials = (client.name || '?').split(' ').map(w => w[0]).join('').toUpperCase();
+      document.getElementById('clientAvatar').textContent = initials;
+      document.getElementById('clientName').textContent = client.name;
+      document.getElementById('clientCompany').textContent = client.company_name || '';
+      document.getElementById('clientContact').textContent = [client.email, client.phone, client.city].filter(Boolean).join(' • ');
+      document.getElementById('createInvBtn').href = 'invoice-create.html?client=' + id;
+      // Client invoices
+      const invData = await api.get('/invoices?client_id=' + id);
+      const invoices = invData?.invoices || invData?.data || (Array.isArray(invData) ? invData : []);
+      const clientInvoices = invoices.filter(inv => inv.client_id == id || inv.Client?.id == id);
+      // Stats
+      document.getElementById('sTotal').textContent = clientInvoices.length;
+      const paid = clientInvoices.filter(i => i.status === 'paid').reduce((s, i) => s + (Number(i.total_amount || i.total) || 0), 0);
+      const pending = clientInvoices.filter(i => i.status !== 'paid' && i.status !== 'cancelled').reduce((s, i) => s + (Number(i.total_amount || i.total) || 0), 0);
+      document.getElementById('sPaid').textContent = formatCurrency(paid);
+      document.getElementById('sPending').textContent = formatCurrency(pending);
+      if (clientInvoices.length) {
+        const last = clientInvoices.sort((a, b) => new Date(b.invoice_date || b.created_at) - new Date(a.invoice_date || a.created_at))[0];
+        document.getElementById('sLast').textContent = formatDate(last.invoice_date || last.created_at);
+      }
+      // Table
+      const tbody = document.getElementById('invoiceHistory');
+      if (!clientInvoices.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">No invoices for this client</td></tr>'; return; }
+      tbody.innerHTML = clientInvoices.map(inv => `<tr>
+        <td style="font-weight:600;color:var(--primary)">${inv.invoice_number || '#—'}</td>
+        <td>${formatDate(inv.invoice_date)}</td><td>${formatDate(inv.due_date)}</td>
+        <td style="font-weight:600">${formatCurrency(inv.total_amount || inv.total)}</td>
+        <td>${statusBadge(inv.status)}</td>
+        <td class="action-btns"><a href="invoice-view.html?id=${inv.id}" class="btn-icon view">👁️</a><button class="btn-icon pdf" onclick="window.open(API+'/invoices/${inv.id}/pdf')">📄</button></td>
+      </tr>`).join('');
+    });
+  </script>
+</body>
+</html>

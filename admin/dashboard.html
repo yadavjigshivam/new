@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Dashboard — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div>
+      <span class="sidebar-label">Admin Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts<span class="nav-badge" id="contactBadge" style="display:none">0</span></a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div>
+      <a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div>
+      <h1 class="topbar-title">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-bell">🔔<span class="bell-badge" id="bellBadge"></span></div>
+      <div class="topbar-user">
+        <div class="user-avatar" id="topbar-avatar">A</div>
+        <span class="user-name" id="topbar-user-name">Admin</span>
+        <div class="user-dropdown">
+          <a href="settings.html">⚙️ Settings</a>
+          <a href="#" data-action="logout">🚪 Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- ROW 1: 4 Stats -->
+    <div class="stats-row cols-4">
+      <div class="card stat-card"><div class="stat-icon revenue">💰</div><div><div class="stat-val" id="totalRevenue">₹0</div><div class="stat-label">Total Revenue</div></div></div>
+      <div class="card stat-card"><div class="stat-icon invoices">📄</div><div><div class="stat-val" id="totalInvoices">0</div><div class="stat-label">Total Invoices</div></div></div>
+      <div class="card stat-card"><div class="stat-icon clients">👥</div><div><div class="stat-val" id="totalClients">0</div><div class="stat-label">Total Clients</div></div></div>
+      <div class="card stat-card"><div class="stat-icon pending">⏳</div><div><div class="stat-val" id="pendingAmount">₹0</div><div class="stat-label">Pending Amount</div></div></div>
+    </div>
+    <!-- ROW 2: 2 Stats -->
+    <div class="stats-row cols-2">
+      <div class="card stat-card"><div class="stat-icon month">📅</div><div><div class="stat-val" id="monthRevenue">₹0</div><div class="stat-label">This Month Revenue</div></div></div>
+      <div class="card stat-card"><div class="stat-icon overdue">🚨</div><div><div class="stat-val" id="overdueCount" style="color:var(--danger)">0</div><div class="stat-label">Overdue Invoices</div></div></div>
+    </div>
+    <!-- ROW 3: Charts -->
+    <div class="chart-row c65-35">
+      <div class="card"><div class="card-header"><span class="card-title">Monthly Revenue</span></div><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">Invoice Status</span></div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></div>
+    </div>
+    <!-- ROW 4: Table + Sidebar -->
+    <div class="chart-row c65-35">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Invoices</span><a href="invoices.html" class="btn btn-sm btn-secondary">View All →</a></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>#</th><th>Client</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="recentInvoices"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">Top Clients</span></div>
+          <div class="chart-wrap" style="height:180px"><canvas id="topClientsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Unread Contacts</span><a href="contacts.html" class="btn btn-sm btn-secondary">View All</a></div>
+          <div id="unreadContacts"><p style="text-align:center;color:var(--text-muted);padding:16px;font-size:13px">Loading...</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return;
+      initSidebar('dashboard');
+
+      // Fetch dashboard stats
+      const stats = await api.get('/dashboard/stats');
+      if (stats) {
+        document.getElementById('totalRevenue').textContent = formatCurrency(stats.totalRevenue || stats.total_revenue || 0);
+        document.getElementById('totalInvoices').textContent = stats.totalInvoices || stats.total_invoices || 0;
+        document.getElementById('totalClients').textContent = stats.totalClients || stats.total_clients || 0;
+        document.getElementById('pendingAmount').textContent = formatCurrency(stats.pendingAmount || stats.pending_amount || 0);
+        document.getElementById('monthRevenue').textContent = formatCurrency(stats.monthRevenue || stats.month_revenue || 0);
+        document.getElementById('overdueCount').textContent = stats.overdueInvoices || stats.overdue_invoices || 0;
+
+        // Unread contacts badge
+        const unread = stats.unreadContacts || stats.unread_contacts || 0;
+        const badge = document.getElementById('contactBadge');
+        if (unread > 0 && badge) { badge.style.display = 'inline'; badge.textContent = unread; }
+
+        // Top clients chart
+        if (stats.topClients || stats.top_clients) {
+          const tc = stats.topClients || stats.top_clients || [];
+          createTopClientsChart('topClientsChart', {
+            labels: tc.map(c => c.name || c.client_name || 'N/A'),
+            values: tc.map(c => c.revenue || c.total_revenue || 0)
+          });
+        }
+      }
+
+      // Fetch monthly chart data
+      const monthly = await api.get('/invoices/stats/monthly');
+      if (monthly) {
+        const monthlyData = Array.isArray(monthly.data)
+          ? monthly.data
+          : (monthly.monthly || (Array.isArray(monthly) ? monthly : []));
+        createRevenueChart('revenueChart', {
+          labels: monthlyData.map(m => m.month || m.label || ''),
+          values: monthlyData.map(m => parseFloat(m.revenue || m.total || 0))
+        });
+      }
+
+      // Status doughnut
+      if (stats) {
+        const sd = stats.statusBreakdown || stats.status_breakdown || {};
+        createStatusDoughnut('statusChart', {
+          labels: ['Paid', 'Pending', 'Unpaid', 'Overdue'],
+          values: [sd.paid || 0, sd.pending || 0, sd.unpaid || 0, sd.overdue || 0]
+        });
+      }
+
+      // Recent invoices
+      const invoices = await api.get('/invoices?limit=8');
+      const tbody = document.getElementById('recentInvoices');
+      if (invoices && (invoices.invoices || invoices.data || Array.isArray(invoices))) {
+        const list = invoices.invoices || invoices.data || invoices;
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><p>No invoices yet</p></td></tr>';
+        } else {
+          tbody.innerHTML = list.slice(0, 8).map(inv => `
+            <tr>
+              <td style="font-weight:600;color:var(--primary)">${inv.invoice_number || '#—'}</td>
+              <td>${inv.Client?.name || inv.client_name || '—'}</td>
+              <td style="font-weight:600">${formatCurrency(inv.total_amount || inv.total)}</td>
+              <td>${statusBadge(inv.status)}</td>
+              <td>${formatDate(inv.invoice_date || inv.created_at)}</td>
+              <td class="action-btns">
+                <a href="invoice-view.html?id=${inv.id}" class="btn-icon view" title="View">👁️</a>
+                <a href="#" onclick="window.open(API+'/invoices/${inv.id}/pdf')" class="btn-icon pdf" title="PDF">📄</a>
+              </td>
+            </tr>`).join('');
+        }
+      }
+
+      // Unread contacts
+      const contacts = await api.get('/contacts');
+      const contactsEl = document.getElementById('unreadContacts');
+      if (contacts) {
+        const list = (contacts.contacts || contacts.data || contacts || []).filter(c => c.status === 'new' || !c.is_read);
+        if (list.length === 0) {
+          contactsEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:16px;font-size:13px">No unread contacts</p>';
+        } else {
+          contactsEl.innerHTML = list.slice(0, 5).map(c => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:13px;font-weight:500">${c.name}</div><div style="font-size:11px;color:var(--text-muted)">${c.service_interest || c.service || '—'}</div></div>
+              <span class="badge badge-new">New</span>
+            </div>`).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Services — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title">Services</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div></div><button class="btn btn-primary" onclick="openModal()">+ Add Service</button></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table><thead><tr><th>Icon</th><th>Name</th><th>Short Description</th><th>Order</th><th>Active</th><th>Actions</th></tr></thead>
+        <tbody id="tableBody"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+  </main>
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header"><h2 class="modal-title" id="modalTitle">Add Service</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <form id="form">
+        <input type="hidden" id="editId">
+        <div class="form-row">
+          <div class="form-group"><input type="text" id="fIcon" placeholder=" "><label>Icon Emoji</label></div>
+          <div class="form-group"><input type="text" id="fName" placeholder=" " required><label>Service Name *</label></div>
+        </div>
+        <div class="form-group"><input type="text" id="fShort" placeholder=" " required><label>Short Description *</label></div>
+        <div class="form-group"><textarea id="fLong" placeholder=" " rows="3"></textarea><label>Long Description</label></div>
+        <div class="form-group"><label style="position:static;font-size:13px;color:var(--text-muted);margin-bottom:8px;display:block">Features (press Enter to add)</label>
+          <div class="tag-input-wrap" id="featuresWrap"><input type="text" class="tag-input" id="featureInput" placeholder="Add feature..."></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><input type="number" id="fOrder" placeholder=" " value="0"><label>Display Order</label></div>
+          <div class="toggle-wrap"><span>Active:</span><div class="toggle active" id="activeToggle" onclick="this.classList.toggle('active')"></div></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let items = [], features = [];
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return; initSidebar('services'); await load();
+      document.getElementById('form').addEventListener('submit', save);
+      document.getElementById('featureInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim(); if (v) { features.push(v); renderTags(); e.target.value = ''; } }
+      });
+    });
+    async function load() {
+      const data = await api.get('/services');
+      items = data?.services || data?.data || (Array.isArray(data) ? data : []);
+      const tbody = document.getElementById('tableBody');
+      if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">No services</td></tr>'; return; }
+      tbody.innerHTML = items.map(s => `<tr>
+        <td style="font-size:24px">${s.icon_emoji || '⚙️'}</td>
+        <td style="font-weight:600">${s.name}</td>
+        <td style="color:var(--text-muted);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.short_description || s.short_desc || '—'}</td>
+        <td>${s.display_order || 0}</td>
+        <td><span class="badge badge-${s.is_active !== false ? 'active' : 'inactive'}">${s.is_active !== false ? 'Active' : 'Inactive'}</span></td>
+        <td class="action-btns">
+          <button class="btn-icon edit" onclick='edit(${JSON.stringify(s).replace(/'/g,"&#39;")})'>✏️</button>
+          <button class="btn-icon delete" onclick="del(${s.id})">🗑️</button>
+        </td></tr>`).join('');
+    }
+    function renderTags() {
+      const wrap = document.getElementById('featuresWrap');
+      wrap.querySelectorAll('.tag').forEach(t => t.remove());
+      const input = document.getElementById('featureInput');
+      features.forEach((f, i) => { const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = `${f}<span class="tag-remove" onclick="removeTag(${i})">✕</span>`; wrap.insertBefore(tag, input); });
+    }
+    function removeTag(i) { features.splice(i, 1); renderTags(); }
+    function openModal(data) {
+      document.getElementById('modal').classList.add('active');
+      document.getElementById('editId').value = ''; document.getElementById('form').reset(); features = [];
+      document.getElementById('activeToggle').classList.add('active');
+      document.getElementById('modalTitle').textContent = 'Add Service';
+      if (data) {
+        document.getElementById('modalTitle').textContent = 'Edit Service';
+        document.getElementById('editId').value = data.id;
+        document.getElementById('fIcon').value = data.icon_emoji || '';
+        document.getElementById('fName').value = data.name || '';
+        document.getElementById('fShort').value = data.short_description || data.short_desc || '';
+        document.getElementById('fLong').value = data.long_description || data.long_desc || '';
+        document.getElementById('fOrder').value = data.display_order || 0;
+        features = data.features ? (typeof data.features === 'string' ? JSON.parse(data.features) : data.features) : [];
+        if (data.is_active === false) document.getElementById('activeToggle').classList.remove('active');
+      }
+      renderTags();
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('active'); }
+    function edit(data) { openModal(data); }
+    async function save(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const body = { icon_emoji: document.getElementById('fIcon').value, name: document.getElementById('fName').value, short_description: document.getElementById('fShort').value, long_description: document.getElementById('fLong').value, features, display_order: parseInt(document.getElementById('fOrder').value) || 0, is_active: document.getElementById('activeToggle').classList.contains('active') };
+      let res;
+      if (id) res = await api.put('/services/' + id, body);
+      else res = await api.post('/services', body);
+      if (res && !res.error) { showToast(id ? 'Updated!' : 'Created!', 'success'); closeModal(); await load(); }
+      else showToast(res?.error || 'Failed', 'error');
+    }
+    async function del(id) {
+      if (await confirmAction('Delete Service', 'Are you sure?')) { await api.delete('/services/' + id); showToast('Deleted', 'success'); await load(); }
+    }
+  </script>
+</body>
+</html>

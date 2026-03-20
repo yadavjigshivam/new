@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Settings — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title">Settings</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div class="tabs">
+      <div class="tab active" data-tab="company" onclick="switchTab('company')">Company Info</div>
+      <div class="tab" data-tab="invoice" onclick="switchTab('invoice')">Invoice Settings</div>
+      <div class="tab" data-tab="bank" onclick="switchTab('bank')">Bank Details</div>
+    </div>
+    <!-- Company Tab -->
+    <div class="tab-content active" id="tab-company">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Company Information</span></div>
+        <div class="form-row"><div class="form-group"><input type="text" id="companyName" placeholder=" "><label>Company Name *</label></div><div class="form-group"><input type="text" id="tagline" placeholder=" "><label>Tagline</label></div></div>
+        <div class="form-group"><textarea id="companyAddress" placeholder=" " rows="2"></textarea><label>Address</label></div>
+        <div class="form-row-3"><div class="form-group"><input type="text" id="companyCity" placeholder=" "><label>City</label></div><div class="form-group"><input type="text" id="companyState" placeholder=" "><label>State</label></div><div class="form-group"><input type="text" id="companyPincode" placeholder=" "><label>Pincode</label></div></div>
+        <div class="form-row-3"><div class="form-group"><input type="tel" id="companyPhone" placeholder=" "><label>Phone</label></div><div class="form-group"><input type="email" id="companyEmail" placeholder=" "><label>Email</label></div><div class="form-group"><input type="url" id="companyWebsite" placeholder=" "><label>Website</label></div></div>
+        <div class="form-group"><input type="text" id="gstNumber" placeholder=" "><label>GST Number</label></div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="saveSettings('company')">Save Company Info</button></div>
+      </div>
+    </div>
+    <!-- Invoice Tab -->
+    <div class="tab-content" id="tab-invoice">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Invoice Configuration</span></div>
+        <div class="form-row"><div class="form-group"><input type="text" id="invoicePrefix" placeholder=" " value="KMLA"><label>Invoice Prefix</label></div><div class="form-group"><input type="number" id="startNumber" placeholder=" " value="1"><label>Starting Number</label></div></div>
+        <div class="form-row-3">
+          <div class="form-group"><select id="taxType"><option value="cgst_sgst">CGST + SGST</option><option value="igst">IGST</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Tax Type</label></div>
+          <div class="form-group"><input type="number" id="cgstPercent" placeholder=" " value="9" step="0.5"><label>CGST %</label></div>
+          <div class="form-group"><input type="number" id="sgstPercent" placeholder=" " value="9" step="0.5"><label>SGST %</label></div>
+        </div>
+        <div class="form-group"><input type="number" id="igstPercent" placeholder=" " value="18" step="0.5"><label>IGST %</label></div>
+        <div class="form-group"><textarea id="defaultTerms" placeholder=" " rows="4"></textarea><label>Default Terms & Conditions</label></div>
+        <div class="form-group"><textarea id="defaultNotes" placeholder=" " rows="3"></textarea><label>Default Notes</label></div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="saveSettings('invoice')">Save Invoice Settings</button></div>
+      </div>
+    </div>
+    <!-- Bank Tab -->
+    <div class="tab-content" id="tab-bank">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Bank Details</span></div>
+        <div class="form-row"><div class="form-group"><input type="text" id="bankName" placeholder=" "><label>Bank Name</label></div><div class="form-group"><input type="text" id="accountNumber" placeholder=" "><label>Account Number</label></div></div>
+        <div class="form-row-3"><div class="form-group"><input type="text" id="ifscCode" placeholder=" "><label>IFSC Code</label></div><div class="form-group"><input type="text" id="branchName" placeholder=" "><label>Branch Name</label></div>
+        <div class="form-group"><select id="accountType"><option value="savings">Savings</option><option value="current">Current</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Account Type</label></div></div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="saveSettings('bank')">Save Bank Details</button></div>
+      </div>
+    </div>
+  </main>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return;
+      initSidebar('settings');
+      const data = await api.get('/settings');
+      const s = data?.settings || data || {};
+      // Populate company
+      document.getElementById('companyName').value = s.company_name || 'KMLA Technologies';
+      document.getElementById('tagline').value = s.tagline || '';
+      document.getElementById('companyAddress').value = s.address || '';
+      document.getElementById('companyCity').value = s.city || '';
+      document.getElementById('companyState').value = s.state || '';
+      document.getElementById('companyPincode').value = s.pincode || '';
+      document.getElementById('companyPhone').value = s.phone || '';
+      document.getElementById('companyEmail').value = s.email || '';
+      document.getElementById('companyWebsite').value = s.website || '';
+      document.getElementById('gstNumber').value = s.gst_number || '';
+      // Populate invoice
+      document.getElementById('invoicePrefix').value = s.invoice_prefix || 'KMLA';
+      document.getElementById('startNumber').value = s.start_number || 1;
+      document.getElementById('taxType').value = s.tax_type || 'cgst_sgst';
+      document.getElementById('cgstPercent').value = s.cgst_percent || 9;
+      document.getElementById('sgstPercent').value = s.sgst_percent || 9;
+      document.getElementById('igstPercent').value = s.igst_percent || 18;
+      document.getElementById('defaultTerms').value = s.default_terms || '';
+      document.getElementById('defaultNotes').value = s.default_notes || '';
+      // Populate bank
+      document.getElementById('bankName').value = s.bank_name || '';
+      document.getElementById('accountNumber').value = s.account_number || '';
+      document.getElementById('ifscCode').value = s.ifsc_code || '';
+      document.getElementById('branchName').value = s.branch_name || '';
+      document.getElementById('accountType').value = s.account_type || 'savings';
+    });
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+    }
+    async function saveSettings(section) {
+      const body = {};
+      if (section === 'company') {
+        Object.assign(body, { company_name: document.getElementById('companyName').value, tagline: document.getElementById('tagline').value, address: document.getElementById('companyAddress').value, city: document.getElementById('companyCity').value, state: document.getElementById('companyState').value, pincode: document.getElementById('companyPincode').value, phone: document.getElementById('companyPhone').value, email: document.getElementById('companyEmail').value, website: document.getElementById('companyWebsite').value, gst_number: document.getElementById('gstNumber').value });
+      } else if (section === 'invoice') {
+        Object.assign(body, { invoice_prefix: document.getElementById('invoicePrefix').value, start_number: document.getElementById('startNumber').value, tax_type: document.getElementById('taxType').value, cgst_percent: document.getElementById('cgstPercent').value, sgst_percent: document.getElementById('sgstPercent').value, igst_percent: document.getElementById('igstPercent').value, default_terms: document.getElementById('defaultTerms').value, default_notes: document.getElementById('defaultNotes').value });
+      } else if (section === 'bank') {
+        Object.assign(body, { bank_name: document.getElementById('bankName').value, account_number: document.getElementById('accountNumber').value, ifsc_code: document.getElementById('ifscCode').value, branch_name: document.getElementById('branchName').value, account_type: document.getElementById('accountType').value });
+      }
+      const res = await api.put('/settings', body);
+      if (res && !res.error) showToast('Settings saved!', 'success');
+      else showToast(res?.error || 'Failed to save', 'error');
+    }
+  </script>
+</body>
+</html>

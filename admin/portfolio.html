@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Portfolio — KMLA Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><img src="/assets/logo.svg" onerror="this.style.display='none'" alt=""><span class="gradient-text">KMLA</span></div><span class="sidebar-label">Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-emoji">📊</span>Dashboard</a>
+      <a href="invoices.html" class="nav-item" data-page="invoices"><span class="nav-emoji">🧾</span>Invoices</a>
+      <a href="clients.html" class="nav-item" data-page="clients"><span class="nav-emoji">👥</span>Clients</a>
+      <a href="services.html" class="nav-item" data-page="services"><span class="nav-emoji">⚙️</span>Services</a>
+      <a href="portfolio.html" class="nav-item" data-page="portfolio"><span class="nav-emoji">🖼️</span>Portfolio</a>
+      <a href="testimonials.html" class="nav-item" data-page="testimonials"><span class="nav-emoji">💬</span>Testimonials</a>
+      <a href="contacts.html" class="nav-item" data-page="contacts"><span class="nav-emoji">📩</span>Contacts</a>
+      <a href="settings.html" class="nav-item" data-page="settings"><span class="nav-emoji">🔧</span>Settings</a>
+      <div class="sidebar-divider"></div><a href="#" class="nav-item logout" data-action="logout"><span class="nav-emoji">🚪</span>Logout</a>
+    </nav>
+    <div class="sidebar-back"><a href="/">← Back to Website</a></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><div class="topbar-hamburger" id="topbarHamburger"><span></span><span></span><span></span></div><h1 class="topbar-title">Portfolio</h1></div>
+    <div class="topbar-right"><div class="topbar-user"><div class="user-avatar" id="topbar-avatar">A</div><span class="user-name" id="topbar-user-name">Admin</span><div class="user-dropdown"><a href="settings.html">⚙️ Settings</a><a href="#" data-action="logout">🚪 Logout</a></div></div></div>
+  </header>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-secondary active" id="gridViewBtn" onclick="setView('grid')">🖼️ Grid</button>
+        <button class="btn btn-sm btn-secondary" id="tableViewBtn" onclick="setView('table')">📋 Table</button>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add Project</button>
+    </div>
+    <!-- Grid View -->
+    <div id="gridView" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px"></div>
+    <!-- Table View -->
+    <div class="card" id="tableView" style="display:none">
+      <div class="table-wrap">
+        <table><thead><tr><th>Title</th><th>Category</th><th>Tech Stack</th><th>Featured</th><th>Active</th><th>Actions</th></tr></thead>
+        <tbody id="tableBody"></tbody></table>
+      </div>
+    </div>
+  </main>
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header"><h2 class="modal-title" id="modalTitle">Add Project</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <form id="form">
+        <input type="hidden" id="editId">
+        <div class="form-group"><input type="text" id="fTitle" placeholder=" " required><label>Title *</label></div>
+        <div class="form-row">
+          <div class="form-group"><select id="fCategory"><option value="web">Web Development</option><option value="mobile">Mobile App</option><option value="design">UI/UX Design</option><option value="ai">AI/ML</option><option value="cloud">Cloud</option><option value="other">Other</option></select><label style="top:-8px;left:12px;font-size:11px;color:var(--primary);background:var(--bg-card);padding:0 4px">Category</label></div>
+          <div class="form-group"><input type="url" id="fUrl" placeholder=" "><label>Project URL</label></div>
+        </div>
+        <div class="form-group"><textarea id="fDesc" placeholder=" " rows="3"></textarea><label>Description</label></div>
+        <div class="form-group"><input type="url" id="fImage" placeholder=" "><label>Image URL</label></div>
+        <div class="form-group"><label style="position:static;font-size:13px;color:var(--text-muted);margin-bottom:8px;display:block">Tech Stack (press Enter)</label>
+          <div class="tag-input-wrap" id="techWrap"><input type="text" class="tag-input" id="techInput" placeholder="Add tech..."></div>
+        </div>
+        <div class="form-row">
+          <div class="toggle-wrap"><span>Featured:</span><div class="toggle" id="featuredToggle" onclick="this.classList.toggle('active')"></div></div>
+          <div class="toggle-wrap"><span>Active:</span><div class="toggle active" id="activeToggle" onclick="this.classList.toggle('active')"></div></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let items = [], techStack = [], viewMode = 'grid';
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!requireAuth()) return; initSidebar('portfolio'); await load();
+      document.getElementById('form').addEventListener('submit', save);
+      document.getElementById('techInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim(); if (v) { techStack.push(v); renderTags(); e.target.value = ''; } }
+      });
+    });
+    async function load() {
+      const data = await api.get('/portfolio');
+      items = data?.portfolio || data?.projects || data?.data || (Array.isArray(data) ? data : []);
+      render();
+    }
+    function setView(mode) { viewMode = mode; render(); document.getElementById('gridViewBtn').classList.toggle('active', mode === 'grid'); document.getElementById('tableViewBtn').classList.toggle('active', mode === 'table'); }
+    function render() {
+      if (viewMode === 'grid') {
+        document.getElementById('gridView').style.display = 'grid'; document.getElementById('tableView').style.display = 'none';
+        document.getElementById('gridView').innerHTML = items.length ? items.map(p => `
+          <div class="card" style="overflow:hidden;padding:0">
+            <div style="height:160px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden">${p.image_url ? `<img src="${p.image_url}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🖼️'">` : '🖼️'}</div>
+            <div style="padding:16px">
+              <h3 style="font-size:15px;font-weight:600;margin-bottom:6px">${p.title}</h3>
+              <span class="badge badge-sent" style="margin-bottom:8px">${p.category || 'web'}</span>
+              <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.description || ''}</p>
+              <div class="action-btns"><button class="btn-icon edit" onclick='edit(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button><button class="btn-icon delete" onclick="del(${p.id})">🗑️</button></div>
+            </div>
+          </div>`).join('') : '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🖼️</div><h3>No projects</h3></div>';
+      } else {
+        document.getElementById('gridView').style.display = 'none'; document.getElementById('tableView').style.display = 'block';
+        document.getElementById('tableBody').innerHTML = items.length ? items.map(p => `<tr>
+          <td style="font-weight:600">${p.title}</td><td><span class="badge badge-sent">${p.category || '—'}</span></td>
+          <td>${(p.tech_stack || []).map(t => `<span class="tag" style="margin:2px">${t}</span>`).join('') || '—'}</td>
+          <td>${p.is_featured ? '⭐' : '—'}</td>
+          <td><span class="badge badge-${p.is_active !== false ? 'active' : 'inactive'}">${p.is_active !== false ? 'Active' : 'Inactive'}</span></td>
+          <td class="action-btns"><button class="btn-icon edit" onclick='edit(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button><button class="btn-icon delete" onclick="del(${p.id})">🗑️</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">No projects</td></tr>';
+      }
+    }
+    function renderTags() {
+      const wrap = document.getElementById('techWrap');
+      wrap.querySelectorAll('.tag').forEach(t => t.remove());
+      const input = document.getElementById('techInput');
+      techStack.forEach((t, i) => { const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = `${t}<span class="tag-remove" onclick="removeTech(${i})">✕</span>`; wrap.insertBefore(tag, input); });
+    }
+    function removeTech(i) { techStack.splice(i, 1); renderTags(); }
+    function openModal(data) {
+      document.getElementById('modal').classList.add('active');
+      document.getElementById('editId').value = ''; document.getElementById('form').reset(); techStack = [];
+      document.getElementById('activeToggle').classList.add('active');
+      document.getElementById('featuredToggle').classList.remove('active');
+      document.getElementById('modalTitle').textContent = 'Add Project';
+      if (data) {
+        document.getElementById('modalTitle').textContent = 'Edit Project';
+        document.getElementById('editId').value = data.id;
+        document.getElementById('fTitle').value = data.title || '';
+        document.getElementById('fCategory').value = data.category || 'web';
+        document.getElementById('fUrl').value = data.project_url || '';
+        document.getElementById('fDesc').value = data.description || '';
+        document.getElementById('fImage').value = data.image_url || '';
+        techStack = data.tech_stack ? (typeof data.tech_stack === 'string' ? JSON.parse(data.tech_stack) : [...data.tech_stack]) : [];
+        if (data.is_featured) document.getElementById('featuredToggle').classList.add('active');
+        if (data.is_active === false) document.getElementById('activeToggle').classList.remove('active');
+      }
+      renderTags();
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('active'); }
+    function edit(d) { openModal(d); }
+    async function save(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const body = { title: document.getElementById('fTitle').value, category: document.getElementById('fCategory').value, description: document.getElementById('fDesc').value, image_url: document.getElementById('fImage').value, project_url: document.getElementById('fUrl').value, tech_stack: techStack, is_featured: document.getElementById('featuredToggle').classList.contains('active'), is_active: document.getElementById('activeToggle').classList.contains('active') };
+      let res;
+      if (id) res = await api.put('/portfolio/' + id, body);
+      else res = await api.post('/portfolio', body);
+      if (res && !res.error) { showToast(id ? 'Updated!' : 'Created!', 'success'); closeModal(); await load(); }
+      else showToast(res?.error || 'Failed', 'error');
+    }
+    async function del(id) {
+      if (await confirmAction('Delete Project', 'Are you sure?')) { await api.delete('/portfolio/' + id); showToast('Deleted', 'success'); await load(); }
+    }
+  </script>
+</body>
+</html>
